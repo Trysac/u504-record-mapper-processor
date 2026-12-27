@@ -1,0 +1,26 @@
+package demo;
+
+import io.github.trysac.record_mapper_processor.RecordMapper;
+import java.util.List;
+
+record Address(String city) {}
+
+record AddressDto(String city) {}
+
+record Person(String name, Address address, List<Address> previous) {}
+
+record PersonDto(String name, AddressDto address, List<AddressDto> previous) {}
+
+@RecordMapper
+interface PersonMapper {
+  PersonDto toDto(Person person);
+
+  AddressDto toDto(Address address);
+}
+
+@RecordMapper
+interface ListMapper {
+  List<AddressDto> map(List<Address> addresses);
+
+  AddressDto one(Address address);
+}

@@ -1,0 +1,15 @@
+package demo;
+
+import io.github.trysac.record_mapper_processor.Map;
+import io.github.trysac.record_mapper_processor.RecordMapper;
+
+record User(String name, String mail, String nick) {}
+
+record UserDto(String name, String email, String alias) {}
+
+@RecordMapper
+interface UserMapper {
+  @Map(from = "mail", to = "email")
+  @Map(from = "nick", to = "alias")
+  UserDto toDto(User user);
+}

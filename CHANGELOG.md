@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added the `@RecordMapper` and `@Map` annotations and an annotation processor that generates plain Java mapper implementations with compile errors for unmapped or incompatible components.
 - Initial project structure from the factory utility template.

@@ -1,0 +1,14 @@
+package demo;
+
+import io.github.trysac.record_mapper_processor.RecordMapper;
+
+enum Color { RED, GREEN }
+
+record Src(int count, Integer boxed, Color color, String shade, Integer wide) {}
+
+record Dst(long count, long boxed, String color, Color shade, Long wide) {}
+
+@RecordMapper
+interface ConvMapper {
+  Dst convert(Src src);
+}

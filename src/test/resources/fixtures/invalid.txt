@@ -1,0 +1,29 @@
+package demo;
+
+import io.github.trysac.record_mapper_processor.Map;
+import io.github.trysac.record_mapper_processor.RecordMapper;
+
+record User(String name) {}
+
+record UserDto(String name) {}
+
+class Fixed {
+  Fixed(String name) {}
+}
+
+@RecordMapper
+class NotAnInterface {}
+
+@RecordMapper
+interface BadMapper {
+  UserDto two(User a, User b);
+
+  @Map(from = "name", to = "missing")
+  UserDto unknown(User user);
+
+  Fixed fixed(User user);
+
+  int primitive(User user);
+
+  void none(User user);
+}

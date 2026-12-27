@@ -1,0 +1,12 @@
+package demo;
+
+import io.github.trysac.record_mapper_processor.RecordMapper;
+
+record User(String name) {}
+
+record UserDto(String name, String email) {}
+
+@RecordMapper
+interface UserMapper {
+  UserDto toDto(User user);
+}

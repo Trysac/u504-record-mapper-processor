@@ -1,0 +1,31 @@
+package demo;
+
+import io.github.trysac.record_mapper_processor.RecordMapper;
+
+record User(String name, int age) {}
+
+record RecordTarget(String name, int age) {}
+
+class ClassTarget {
+  private String name;
+  private int age;
+
+  public ClassTarget() {}
+
+  public String getName() { return name; }
+
+  public void setName(String name) { this.name = name; }
+
+  public int getAge() { return age; }
+
+  public void setAge(int age) { this.age = age; }
+}
+
+@RecordMapper
+interface TargetMapper {
+  RecordTarget toRecord(User user);
+
+  ClassTarget toClass(User user);
+
+  RecordTarget back(ClassTarget target);
+}

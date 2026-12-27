@@ -2,24 +2,22 @@
 
 ## Threat model
 
-`io.github.trysac:record-mapper-processor` is a pure library without I/O. The main risks are:
+`io.github.trysac:record-mapper-processor` is a compile-time annotation processor. It runs inside javac, reads the annotated source, and writes one generated Java source file per mapper interface through the `Filer`. It performs no network access and reads no files other than the compilation inputs. It has no runtime dependency. Its tests use no network.
 
-- **Supply chain**: a compromised dependency, Maven plugin or CI action. Mitigation: standard
-  library only, every plugin and dependency pinned to an exact version in `pom.xml`, OSV-Scanner
-  over every artifact Maven resolves and over `pom.xml` in the gates, Dependabot weekly updates,
-  actions pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: command injection, unsafe deserialization, disabled TLS verification.
-  Mitigation: Error Prone and javac `-Xlint:all` with warnings as errors, and the factory's Semgrep
-  rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never deserialize untrusted bytes with `ObjectInputStream`;
-  never start a shell with untrusted data.
+### Defended
 
-## Publishing
+- Generated code is compiled by javac. A mapping that cannot be expressed is reported as a compile error, so no mapper is generated for an unmapped or incompatible component.
+- Mapper interfaces with type parameters, with superinterfaces, or that are not interfaces are rejected with an error.
+- A mapper is not written when any of its methods has an error.
+- Null sources and null lists return `null`; null wrappers mapped to primitives fail with an explicit `NullPointerException`.
+- Generated source contains no timestamp and no environment-dependent data, so builds are reproducible.
 
-Releases are git tags; publishing to Maven Central needs a namespace account and a signing key,
-which are never stored in the repository.
+### Not defended
+
+- The processor trusts the type and member names of the code being compiled. It copies type names into the generated source as they are, so it does not guard against hostile source code; compiling untrusted code is outside the threat model.
+- `valueOf` on a `String` to enum conversion throws `IllegalArgumentException` for an unknown name at run time. The processor does not validate the string.
+- Dependency and supply-chain controls (dependency pinning, vulnerability scanning, secret scanning, CI hardening) are not configured in the code provided for this review, so they are not claimed here.
+
+## Reporting
 
 To report a vulnerability, see [SECURITY.md](../SECURITY.md).

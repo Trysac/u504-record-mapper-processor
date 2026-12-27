@@ -1,2 +1,2 @@
-/** Annotation processor that generates mappers between Java records and DTO classes at compile time, with errors for unmapped fields */
+/** Compile-time generation of mappers between Java records and DTO classes. */
 package io.github.trysac.record_mapper_processor;
